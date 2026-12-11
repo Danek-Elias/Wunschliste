@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elias' Wunschliste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c2119;
+  --bg2: #102b21;
+  --panel: #163a2d;
+  --panel2: #1b4436;
+  --head: #1d4d3f;
+  --line: rgba(217, 180, 90, .22);
+  --gold: #d9b45a;
+  --gold2: #f3d98f;
+  --red: #c8372d;
+  --red2: #e0574b;
+  --text: #f4eddd;
+  --muted: #b3c2b6;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 500px at 50% -120px, #1f5242 0%, transparent 70%),
+    radial-gradient(800px 600px at 100% 100%, #14352a 0%, transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+#schnee { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.wrap { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 0 16px 48px; }
+
+/* Lichterkette */
+.lichter { position: relative; height: 78px; margin: 0 -16px -18px; overflow: hidden; }
+.lichter svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.birne { position: absolute; width: 11px; margin-left: -5.5px; transform-origin: 50% 0; }
+.birne::before { content: ''; display: block; width: 7px; height: 6px; margin: 0 auto; background: #3c4a40; border-radius: 2px 2px 0 0; }
+.birne i {
+  display: block; width: 11px; height: 17px; border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  background: var(--c); box-shadow: 0 0 10px 2px var(--c);
+  animation: funkeln var(--t) ease-in-out infinite alternate; animation-delay: var(--d);
+}
+@keyframes funkeln {
+  0% { opacity: .35; box-shadow: 0 0 2px 0 var(--c); }
+  100% { opacity: 1; box-shadow: 0 0 14px 4px var(--c); }
+}
+
+/* Kopf */
+body { overflow-x: hidden; }
+header { text-align: center; padding: 18px 0 100px; position: relative; isolation: isolate; }
+.geschenk { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: var(--head); border: 1px solid var(--line); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.geschenk svg { width: 42px; height: 42px; }
+.huegel { position: absolute; left: 50%; bottom: 0; width: 100vw; height: 110px; transform: translateX(-50%); z-index: -1; pointer-events: none; }
+.mond { position: absolute; right: 12%; bottom: 74px; width: 26px; height: 26px; border-radius: 50%; background: #e6f3ea; box-shadow: 0 0 24px 6px rgba(230,243,234,.25); z-index: -2; }
+.ico { width: 1em; height: 1em; vertical-align: -.15em; flex: none; }
+h1 {
+  font-family: 'Fraunces', Georgia, serif; font-weight: 700; letter-spacing: .02em;
+  font-size: clamp(32px, 7vw, 56px); line-height: 1.05; margin: 6px 0 6px;
+  background: linear-gradient(180deg, var(--gold2), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.unterzeile { color: var(--muted); font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.unterzeile::before, .unterzeile::after { content: ''; width: 36px; height: 2px; background: var(--red); border-radius: 2px; }
+.schnee-knopf {
+  position: absolute; right: 0; top: 14px; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: rgba(255,255,255,.04); cursor: pointer; font-size: 18px;
+}
+.schnee-knopf[aria-pressed="false"] { opacity: .5; }
+.demo { margin: 10px auto 0; width: fit-content; font-size: 12px; padding: 4px 10px; border-radius: 99px; background: rgba(200,55,45,.2); color: #ffb3ab; border: 1px solid rgba(200,55,45,.5); }
+
+/* Kennzahlen */
+.uebersicht { display: grid; gap: 10px; margin-top: 8px; }
+@media (min-width: 760px) { .uebersicht { grid-template-columns: 330px 1fr; } }
+.torte { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; align-items: center; gap: 18px; }
+.ring { position: relative; width: 132px; height: 132px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .mitte { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .mitte b { font-family: 'Fraunces', serif; font-size: 26px; color: var(--gold2); line-height: 1; }
+.ring .mitte span { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.legende { display: grid; gap: 9px; font-size: 14px; }
+.legende span { display: flex; align-items: center; gap: 8px; }
+.legende span::before { content: ''; width: 11px; height: 11px; border-radius: 3px; background: var(--f); }
+.rechtsblock { display: grid; gap: 10px; align-content: start; }
+.zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.zahl { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+.zahl > .ico { grid-row: span 3; width: 38px; height: 38px; color: var(--gold); stroke-width: 1.6; }
+.zahl b { display: block; font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; color: var(--gold2); }
+.zahl .kopfz { font-size: 13px; color: var(--muted); }
+.zahl small { display: block; margin-top: 2px; font-size: 13px; color: var(--text); }
+.zahl.res b { color: var(--gold); }
+.zahl.gek b { color: var(--red2); }
+.fortschritt { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.fortschritt .text { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.fortschritt .text b { color: var(--text); }
+.balken { height: 10px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; display: flex; }
+.balken i { display: block; height: 100%; transition: width .5s ease; }
+.balken .g { background: var(--red2); }
+.balken .r { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+
+/* Werkzeugleiste */
+.leiste { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 10px; }
+.leiste .label { font-size: 13px; color: var(--muted); margin-right: 2px; }
+.chip {
+  border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 7px 12px; font-size: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+}
+.chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #2a2208; font-weight: 700; }
+.sortiert { font-size: 14px; padding: 7px 12px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid var(--line); min-height: 36px; display: inline-flex; align-items: center; }
+.leiste .rechts { margin-left: auto; display: flex; gap: 8px; }
+.knopf {
+  border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; min-height: 42px;
+  background: linear-gradient(180deg, var(--gold2), var(--gold)); color: #2a2208;
+}
+.knopf.rot { background: linear-gradient(180deg, var(--red2), var(--red)); color: #fff; }
+.knopf.leise { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+.knopf:disabled { opacity: .55; cursor: default; }
+
+/* Abschnitte */
+section { margin-top: 18px; }
+h2 {
+  font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; margin: 0 0 4px; color: var(--gold2);
+  display: flex; align-items: baseline; gap: 10px;
+}
+h2 .anz { font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--muted); font-weight: 500; }
+.hinweis { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.liste { display: grid; gap: 8px; }
+.kopf { display: none; }
+.item {
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "name name preis" "pill info status";
+  column-gap: 12px; row-gap: 4px; align-items: center; width: 100%; text-align: left;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.item:hover { background: var(--panel2); border-color: rgba(217,180,90,.45); }
+.item:active { transform: scale(.995); }
+.item:focus-visible, .chip:focus-visible, .knopf:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+.pill { grid-area: pill; justify-self: start; min-width: 44px; text-align: center; padding: 5px 0; border-radius: 99px; font-weight: 700; font-size: 14px; color: #1f2a22; }
+.name { grid-area: name; font-weight: 700; font-size: 16px; line-height: 1.25; }
+.info { grid-area: info; font-size: 14.5px; color: #eef3ec; line-height: 1.4; min-height: 1px; }
+.preis { grid-area: preis; font-weight: 700; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.status { grid-area: status; justify-self: end; }
+.badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 4px; }
+.badge .ico { width: 16px; height: 16px; }
+.badge.offen { color: #a8e6a1; border-color: rgba(137,204,127,.5); }
+.badge.res { color: #2a2208; background: var(--gold); }
+.badge.gek { color: #fff; background: var(--red); }
+.badge.gut { color: var(--gold2); border-color: var(--line); }
+.item.offen { grid-template-areas: "name name preis" "pill info info"; }
+.item.offen .status { display: none; }
+.item.vergeben { opacity: .6; }
+.item.vergeben .pill { filter: grayscale(.6); }
+.item.gekauft .name { text-decoration: line-through; text-decoration-color: rgba(244,237,221,.5); }
+.leer { padding: 18px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); font-size: 14px; }
+
+/* Desktop: Tabelle */
+@media (min-width: 760px) {
+  .liste { gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .kopf, .item, .item.offen { grid-template-columns: minmax(180px, 1.3fr) 100px 100px 2fr 120px; grid-template-areas: "name preis pill info status"; }
+  .kopf { display: grid; column-gap: 12px; padding: 10px 14px; background: var(--head); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold2); font-weight: 700; }
+  .kopf span { display: flex; align-items: center; gap: 7px; }
+  .kopf .ico { width: 17px; height: 17px; }
+  .kopf span:nth-child(2), .kopf span:nth-child(5) { justify-content: flex-end; }
+  .kopf span:nth-child(3) { justify-content: center; }
+  .item .pill { justify-self: center; }
+  .item { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 12px 14px; }
+  .item.offen .status { display: block; }
+  .kopf + .item { border-top: 0; }
+  .item:hover { transform: none; }
+  .leer { border: 0; }
+}
+
+footer { margin-top: 36px; text-align: center; font-size: 13px; color: var(--muted); display: grid; gap: 10px; justify-items: center; }
+.link-knopf { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 8px; }
+
+/* Dialog */
+dialog {
+  border: 1px solid var(--line); border-radius: 18px; padding: 0; width: min(480px, calc(100% - 32px));
+  background: var(--bg2); color: var(--text); box-shadow: 0 30px 80px rgba(0,0,0,.5);
+}
+dialog::backdrop { background: rgba(5, 15, 11, .7); backdrop-filter: blur(2px); }
+.dlg { padding: 20px; display: grid; gap: 14px; }
+.dlg h3 { font-family: 'Fraunces', serif; font-size: 22px; margin: 0; padding-right: 36px; line-height: 1.2; }
+.dlg .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.dlg .meta .preis { font-size: 18px; }
+.dlg p { margin: 0; color: var(--muted); line-height: 1.45; }
+.dlg .shop { color: var(--gold2); font-weight: 700; text-decoration: none; }
+.dlg .shop:hover { text-decoration: underline; }
+.dlg .aktionen { display: grid; gap: 8px; }
+.dlg .reihe { display: flex; gap: 8px; flex-wrap: wrap; }
+.dlg .reihe .knopf { flex: 1; }
+.dlg .admin { border-top: 1px dashed var(--line); padding-top: 12px; }
+.dlg .admin .titel { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+.zu { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); cursor: pointer; font-size: 18px; }
+label { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+input, textarea {
+  font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%;
+}
+input:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; border-color: transparent; }
+textarea { resize: vertical; min-height: 64px; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 559px) {
+  header { padding-inline: 40px; }
+  .unterzeile { white-space: nowrap; gap: 6px; font-size: 13px; }
+  .unterzeile::before, .unterzeile::after { width: 14px; }
+  dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 18px 18px 0 0; border-bottom: 0; max-height: 92vh; }
+  .zahlen { gap: 8px; }
+  .zahl { padding: 10px; }
+  .zahl b { font-size: 22px; }
+  .zahl small { font-size: 12px; }
+  .zahl { grid-template-columns: 1fr; }
+  .zahl > .ico { grid-row: auto; width: 28px; height: 28px; margin-bottom: 4px; }
+  .leiste .rechts { margin-left: 0; width: 100%; }
+  .leiste .rechts .knopf { flex: 1; }
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 10;
+  background: #f4eddd; color: #1a2a20; padding: 11px 16px; border-radius: 12px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  transition: opacity .2s, transform .2s; max-width: calc(100% - 32px);
+}
+.toast.an { opacity: 1; transform: translate(-50%, 0); }
+.toast.fehler { background: var(--red); color: #fff; }
+.laden { text-align: center; color: var(--muted); padding: 40px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .birne i { animation: none; opacity: .9; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="schnee" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="lichter" id="lichter" aria-hidden="true"></div>
+  <header>
+    <button class="schnee-knopf" id="schneeKnopf" type="button" aria-pressed="true" title="Schnee an/aus" aria-label="Schnee an oder aus">❄</button>
+    <div class="geschenk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1" fill="rgba(255,255,255,.25)"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" fill="rgba(255,255,255,.15)"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></div>
+    <h1>Elias' Wunschliste</h1>
+    <div class="unterzeile">Wünschen · Reservieren · Schenken</div>
+    <div class="mond" aria-hidden="true"></div>
+    <svg class="huegel" id="huegel" viewBox="0 0 1248 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="demo" id="demo" hidden>Vorschau mit Beispieldaten – nichts wird gespeichert</div>
+  </header>
+
+  <main id="inhalt"><div class="laden">Liste wird geladen …</div></main>
+
+  <footer>
+    <div>Tippe auf einen Wunsch, um ihn zu reservieren. Reservieren geht ohne Namen.</div>
+    <div id="stand">Wird geladen …</div>
+    <button class="link-knopf" id="verwalten" type="button">🔒 Verwalten</button>
+  </footer>
+</div>
+
+<dialog id="dlg"><button class="zu" type="button" aria-label="Schließen" data-zu>✕</button><div class="dlg" id="dlgInhalt"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Beispieldaten aus data/wunschliste.json – nur für die Vorschau außerhalb von Apps Script */
+const DEMO = {
+  stand: '2026-12-11',
+  offen: [
+    {artikel: 'Body Scrubber', preis: 8.00, wichtigkeit: 8.5, info: '', link: 'https://amzn.eu/d/0bV8PEQz'},
+    {artikel: 'Ergonomisches Kissen mit Kühlung', preis: 39.99, wichtigkeit: 8.5, info: 'Ich würde gerne 2 stück irgendwann insgesamt haben', link: 'https://www.ikea.com/at/de/p/klubbsporre-erg-kissen-seiten-rueckenlage-00446096/'},
+    {artikel: 'Socken', preis: 17.65, wichtigkeit: 8, info: 'Für Sport und Allgemein / Weiß Größe L', link: 'https://amzn.eu/d/01k9xUf2'},
+    {artikel: 'Künstliche Hängepflanze', preis: 3.99, wichtigkeit: 7.5, info: 'Oder einen IKEA Gutschein (siehe unten)', link: 'https://www.ikea.com/at/de/p/fejka-topfpflanze-kuenstlich-drinnen-draussen-haengend-10615258/'},
+    {artikel: 'Künstliche Hängepflanze V2', preis: 4.99, wichtigkeit: 7.5, info: 'Oder einen IKEA Gutschein (siehe unten)', link: 'https://www.ikea.com/at/de/p/fejka-topfpflanze-kuenstlich-drinnen-draussen-haengend-eukalyptus-00615249/'},
+    {artikel: 'Rasierklingen', preis: 10.07, wichtigkeit: 7, info: '', link: 'https://amzn.eu/d/0gXMkkwk'},
+    {artikel: '3er Ladestecker mit ausziehbarem Kabel', preis: 26.21, wichtigkeit: 7, info: '70 W, 2x USB-C + 1x USB-A, Stecker für EU/UK/US', link: 'https://amzn.eu/d/086gBYYv'},
+    {artikel: 'PROIRON Gewichtsweste', preis: 52.27, wichtigkeit: 6, info: '20 kg Variante bitte', link: 'https://amzn.eu/d/02oZYSPF'},
+    {artikel: 'Armband Uhr', preis: 185.54, wichtigkeit: 4.5, info: 'Überleg ich mir eher irgendwann mal selbst zu holen', link: 'https://amzn.eu/d/0dGEZbwm'}
+  ],
+  gutscheine: [
+    {artikel: 'Wunschgutschein', preis: '15-100€', wichtigkeit: 9.5, info: 'Kann zum Beispiel anstelle von den Amazon Artikeln geholt werden', link: 'https://shop.wunschgutschein.at/collections/all'},
+    {artikel: 'H&M Gutschein (lieber physisch)', preis: '10-100€', wichtigkeit: 9.5, info: '', link: 'https://www2.hm.com/de_at/customer-service/gift-card.html'},
+    {artikel: 'IKEA Gutschein', preis: '10-100€', wichtigkeit: 8, info: 'Kann zum Beispiel anstelle von den Ikea Artikeln geholt werden', link: 'https://www.ikea.com/at/de/gift-cards/personalise/'},
+    {artikel: 'Douglas Parfüm Gutschein', preis: '15-100€', wichtigkeit: 7, info: '', link: 'https://www.douglas.at/de/p/5011926058?variant=1266356'}
+  ],
+  reserviert: [
+    {artikel: 'Sporthosen', preis: 29.23, wichtigkeit: 9.5, info: '3er Pack Größe M Bitte', link: 'https://amzn.eu/d/05mrZEWe', status: 'Reserviert'},
+    {artikel: 'Sport Tshirts', preis: 20.16, wichtigkeit: 9, info: '3er Pack Größe M Bitte', link: 'https://amzn.eu/d/0ait8bsa', status: 'Reserviert'},
+    {artikel: 'Steckdosen Verteiler 6-Fach', preis: 9.06, wichtigkeit: 7.5, info: 'Fürs Wohnzimmer, Weiß und einen 6er bitte', link: 'https://amzn.eu/d/00NywfTZ', status: 'Reserviert'},
+    {artikel: 'Zahnbürsten-Köpfe', preis: 10.00, wichtigkeit: 7, info: '', link: 'https://amzn.eu/d/07FkKRuz', status: 'Reserviert'},
+    {artikel: 'Smart Steckdose + Fernbedienung', preis: 12.99, wichtigkeit: 6, info: 'Bitte das hier vor der einzelnen kaufen', link: 'https://www.ikea.com/at/de/p/grillplats-steckdose-mit-fernbedienung-smart-80620020/', status: 'Reserviert'},
+    {artikel: 'Smart Steckdose einzeln', preis: 8.99, wichtigkeit: 5.5, info: 'Nur eine', link: 'https://www.ikea.com/at/de/p/grillplats-steckdose-smart-60604238/', status: 'Reserviert'}
+  ]
+};
+
+const FARBEN = ['#f22626', '#ffe040', '#40d959', '#598cff', '#ff8c26'];
+const LIVE = !!(window.google && google.script && google.script.run);
+const $ = s => document.querySelector(s);
+const euro = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' });
+
+let daten = null;
+let passwort = null; // nur im Speicher dieser Seite, nie gespeichert
+let filter = { offen: true, reserviert: true, gekauft: true };
+let beschaeftigt = false;
+
+/* ---------- Server-Aufrufe (live: google.script.run, sonst Demo) ---------- */
+function rufe(name, ...args) {
+  return new Promise((ok, fehler) => {
+    if (LIVE) {
+      google.script.run
+        .withSuccessHandler(ok)
+        .withFailureHandler(e => fehler((e && e.message) || String(e)))[name](...args);
+    } else {
+      setTimeout(() => { try { ok(demo[name](...args)); } catch (e) { fehler(e.message); } }, 250);
+    }
+  });
+}
+
+const demo = (() => {
+  const d = JSON.parse(JSON.stringify(DEMO));
+  let id = 100;
+  [d.offen, d.gutscheine, d.reserviert].forEach(l => l.forEach(e => { e.zeile = ++id; }));
+  d.offen.forEach(e => { e.status = 'Noch Offen'; });
+  const kopie = voll => {
+    const k = JSON.parse(JSON.stringify(d));
+    if (!voll) k.reserviert = k.reserviert.filter(e => e.status !== 'Gekauft');
+    return k;
+  };
+  const pw = p => { if (!p) throw new Error('Falsches Passwort.'); };
+  const suche = ref => {
+    for (const art of ['offen', 'gutscheine', 'reserviert']) {
+      const i = d[art].findIndex(e => e.zeile === ref.zeile && e.artikel === ref.artikel);
+      if (i >= 0) return { art, i, e: d[art][i] };
+    }
+    throw new Error('Die Liste hat sich geändert. Bitte neu laden.');
+  };
+  const verschiebe = (f, nach, status) => { d[f.art].splice(f.i, 1); f.e.status = status; f.e.zeile = ++id; d[nach].push(f.e); };
+  return {
+    holeListe: p => kopie(!!p),
+    reserviere(ref, p) { const f = suche(ref); if (f.art !== 'offen') throw new Error('Schon reserviert.'); verschiebe(f, 'reserviert', 'Reserviert'); return kopie(!!p); },
+    stelleZurueck(ref, p) { const f = suche(ref); if (f.art !== 'reserviert') throw new Error('Nicht reserviert.'); if (f.e.status === 'Gekauft') pw(p); verschiebe(f, 'offen', 'Noch Offen'); return kopie(!!p); },
+    pruefePasswort(p) { pw(p); return true; },
+    setzeGekauft(ref, p) { pw(p); const f = suche(ref); if (f.art === 'offen') verschiebe(f, 'reserviert', 'Gekauft'); else if (f.art === 'reserviert') f.e.status = 'Gekauft'; else throw new Error('Gutscheine können nicht gekauft gesetzt werden.'); return kopie(true); },
+    bearbeite(ref, w, p) { pw(p); const f = suche(ref); Object.assign(f.e, w, { preis: f.art === 'gutscheine' ? w.preis : Number(String(w.preis).replace(',', '.')), wichtigkeit: Number(String(w.wichtigkeit).replace(',', '.')) }); return kopie(true); },
+    loesche(ref, p) { pw(p); const f = suche(ref); d[f.art].splice(f.i, 1); return kopie(true); },
+    neuerArtikel(w, p) { pw(p); d.offen.push(Object.assign({}, w, { zeile: ++id, status: 'Noch Offen', preis: Number(String(w.preis).replace(',', '.')), wichtigkeit: Number(String(w.wichtigkeit).replace(',', '.')) })); return kopie(true); }
+  };
+})();
+
+/* ---------- Symbole (Lucide-Stil, wie in der Übersicht) ---------- */
+const ICONS = {
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  tag: '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  paket: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="M3.3 7 12 12l8.7-5"/>',
+  euro: '<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
+  stern: '<path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+};
+function ico(name) {
+  const s = document.createElement('span');
+  s.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+  return s.firstChild;
+}
+
+/* ---------- Hügel-Landschaft wie im Kopf der Übersicht ---------- */
+function huegel() {
+  const ebenen = [
+    ['#2a6a53', '0,55 135,86 260,70 405,124 540,91 676,151 811,109 956,156 1092,110 1196,147 1248,100'],
+    ['#35846a', '0,34 104,59 239,42 374,82 509,55 634,99 780,69 904,113 1040,75 1144,111 1248,70'],
+    ['#1f5a46', '0,9 23,33 42,10 60,26 78,9 96,27 114,12 128,27 144,15 156,36 174,7 190,24 210,7 225,26 240,16 248,25 264,8 284,41 306,18 320,46 336,23 348,45 366,26 375,45 390,20 406,50 432,6 450,39 462,18 477,50 492,18 507,34 522,22 535,47 552,14 563,31 576,25 587,53 600,24 614,51 630,20 644,45 660,21 674,49 690,23 701,39 720,15 732,34 744,24 756,43 780,15 797,58 816,23 829,57 846,18 861,58 882,24 890,37 906,18 919,39 936,22 949,44 966,23 978,51 996,24 1008,59 1026,22 1039,44 1056,24 1069,55 1080,29 1094,63 1116,23 1131,71 1146,23 1165,66 1176,33 1191,62 1206,20 1226,56 1242,33 1248,51'],
+    ['#143a2d', '0,11 19,30 30,18 43,35 60,13 79,36 96,21 113,45 132,19 149,54 168,14 186,39 198,28 216,62 240,17 258,43 270,28 284,61 300,31 310,50 330,18 342,37 354,30 367,56 390,19 403,40 414,22 432,51 450,20 471,63 498,18 516,41 540,16 562,57 588,17 602,43 612,25 632,65 642,38 656,59 672,25 685,48 696,30 714,81 726,47 742,85 762,28 778,65 792,32 806,51 822,24 849,90 864,44 878,80 894,38 908,71 930,30 945,55 960,30 978,59 1002,18 1026,95 1044,40 1060,81 1080,30 1098,60 1116,26 1137,58 1152,30 1172,86 1182,50 1196,88 1212,33 1229,75 1248,28']
+  ];
+  let svg = '<defs>';
+  ebenen.forEach(([f], i) => { svg += '<linearGradient id="h' + i + '"><stop offset="0" stop-color="' + f + '" stop-opacity="0"/><stop offset=".33" stop-color="' + f + '"/></linearGradient>'; });
+  svg += '</defs>';
+  ebenen.forEach(([, p], i) => {
+    const pkt = p.split(' ').map(xy => { const [x, y] = xy.split(','); return x + ',' + (200 - y); }).join(' L');
+    svg += '<path fill="url(#h' + i + ')" d="M0,200 L' + pkt + ' L1248,200 Z"/>';
+  });
+  $('#huegel').innerHTML = svg;
+}
+
+/* ---------- Hilfen ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function pillFarbe(w) { return w >= 9 ? '#ee7263' : w >= 8 ? '#f8b06b' : w >= 7 ? '#ffd866' : w >= 6 ? '#89cc7f' : w >= 5 ? '#bce5ad' : '#b7b7b7'; }
+function zahlText(w) { return String(w).replace('.', ','); }
+function preisText(p) { return typeof p === 'number' ? euro.format(p) : String(p || ''); }
+function preisZahl(p) {
+  if (typeof p === 'number') return p;
+  const m = String(p).match(/\d+([.,]\d+)?/);
+  return m ? parseFloat(m[0].replace(',', '.')) : 0;
+}
+function sortiere(l) { return l.slice().sort((a, b) => (b.wichtigkeit - a.wichtigkeit) || (preisZahl(a.preis) - preisZahl(b.preis))); }
+function sichererLink(u) { return /^https?:\/\/\S+$/i.test(String(u || '')) ? String(u) : ''; }
+function pill(w) { const p = el('span', 'pill', zahlText(w)); p.style.background = pillFarbe(w); return p; }
+function summe(l) { return l.reduce((s, e) => s + (typeof e.preis === 'number' ? e.preis : 0), 0); }
+function ref(e) { return { zeile: e.zeile, artikel: e.artikel }; }
+
+let toastZeit;
+function toast(text, fehler) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.className = 'toast an' + (fehler ? ' fehler' : '');
+  clearTimeout(toastZeit);
+  toastZeit = setTimeout(() => { t.className = 'toast' + (fehler ? ' fehler' : ''); }, fehler ? 4500 : 2600);
+}
+
+/* ---------- Laden & Darstellen ---------- */
+function laden(leise) {
+  return rufe('holeListe', passwort).then(d => { daten = d; render(); }).catch(msg => {
+    if (leise) return;
+    const m = $('#inhalt');
+    m.replaceChildren(el('div', 'laden', 'Die Liste konnte nicht geladen werden: ' + msg));
+    const b = el('button', 'knopf', 'Nochmal versuchen');
+    b.onclick = () => laden();
+    m.firstChild.append(document.createElement('br'), document.createElement('br'), b);
+  });
+}
+
+function render() {
+  const offen = sortiere(daten.offen);
+  const gutscheine = sortiere(daten.gutscheine);
+  const res = sortiere(daten.reserviert.filter(e => e.status === 'Reserviert'));
+  const gek = sortiere(daten.reserviert.filter(e => e.status === 'Gekauft'));
+  const admin = !!passwort; // „Gekauft“ sieht nur Elias, der Server schickt es sonst gar nicht mit
+  const gesamt = offen.length + res.length + gek.length;
+  const pRes = gesamt ? res.length / gesamt * 100 : 0;
+  const pGek = gesamt ? gek.length / gesamt * 100 : 0;
+
+  if (daten.stand) {
+    const [j, mo, t] = String(daten.stand).split('-');
+    $('#stand').textContent = LIVE ? 'Live aus der Tabelle' : 'Stand ' + t + '.' + mo + '.' + j;
+  }
+
+  const m = document.createDocumentFragment();
+
+  const ueb = el('div', 'uebersicht');
+  ueb.append(torte(offen.length, res.length, gek.length, admin));
+  const rb = el('div', 'rechtsblock');
+  const zahlen = el('div', 'zahlen');
+  const karten = [['', 'Offen', offen, 'coins'], ['res', 'Reserviert', res, 'tag']];
+  if (admin) karten.push(['gek', 'Gekauft', gek, 'bag']);
+  zahlen.style.gridTemplateColumns = 'repeat(' + karten.length + ', 1fr)';
+  karten.forEach(([k, name, l, i]) => {
+    const z = el('div', 'zahl ' + k);
+    z.append(ico(i), el('span', 'kopfz', name), el('b', null, l.length), el('small', null, euro.format(summe(l))));
+    zahlen.append(z);
+  });
+  rb.append(zahlen);
+
+  const fs = el('div', 'fortschritt');
+  const txt = el('div', 'text');
+  const links = el('span');
+  links.append(el('b', null, '✓ ' + (res.length + gek.length) + ' von ' + gesamt), document.createTextNode(' Wünschen sind vergeben'));
+  txt.append(links, el('b', null, Math.round(pRes + pGek) + ' %'));
+  const balken = el('div', 'balken');
+  balken.setAttribute('role', 'img');
+  balken.setAttribute('aria-label', Math.round(pRes + pGek) + ' Prozent vergeben');
+  const bg = el('i', 'g'); bg.style.width = pGek + '%';
+  const br = el('i', 'r'); br.style.width = pRes + '%';
+  balken.append(bg, br);
+  fs.append(txt, balken);
+  rb.append(fs);
+  ueb.append(rb);
+  m.append(ueb);
+
+  const leiste = el('div', 'leiste');
+  leiste.append(el('span', 'sortiert', '⇅  Wichtigkeit ↓'));
+  [['offen', '◷  Offen'], ['reserviert', '✓  Reserviert'], ['gekauft', '✦  Gekauft']].filter(([k]) => admin || k !== 'gekauft').forEach(([k, name]) => {
+    const c = el('button', 'chip', name);
+    c.type = 'button';
+    c.setAttribute('aria-pressed', filter[k]);
+    c.onclick = () => { filter[k] = !filter[k]; render(); };
+    leiste.append(c);
+  });
+  if (passwort) {
+    const r = el('div', 'rechts');
+    const neu = el('button', 'knopf', '+ Neuer Artikel');
+    neu.onclick = () => formular(null, 'offen');
+    const ab = el('button', 'knopf leise', 'Abmelden');
+    ab.onclick = () => { passwort = null; laden(); toast('Abgemeldet'); };
+    r.append(neu, ab);
+    leiste.append(r);
+  }
+  m.append(leiste);
+
+  if (filter.offen) {
+    m.append(abschnitt('Wünsche', offen.length, null, offen, 'offen', 'Gerade ist alles vergeben 🎄'));
+    m.append(abschnitt('Gutscheine & Coupons', gutscheine.length, 'Gutscheine können mehrere Leute schenken, darum kann man sie nicht reservieren.', gutscheine, 'gutscheine', 'Keine Gutscheine'));
+  }
+  const mitGekauft = admin && filter.gekauft;
+  const vergeben = sortiere([...(filter.reserviert ? res : []), ...(mitGekauft ? gek : [])]);
+  if (filter.reserviert || mitGekauft) {
+    m.append(abschnitt(admin ? 'Reserviert / Gekauft' : 'Reserviert', vergeben.length, 'Schon vergeben. Hast du etwas reserviert und es geht doch nicht? Tippe darauf und stelle es zurück.', vergeben, 'reserviert', 'Noch nichts reserviert'));
+  }
+  $('#inhalt').replaceChildren(m);
+}
+
+// Ringgrafik wie in der Übersicht: Offen / Reserviert / Gekauft
+function torte(o, r, g, admin) {
+  const n = o + r + g || 1;
+  const box = el('div', 'torte');
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', o + ' offen, ' + r + ' reserviert, ' + g + ' gekauft');
+  const ring = el('div', 'ring');
+  let svg = '<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.915" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/>';
+  let start = 0;
+  [[g, 'var(--red2)'], [r, 'var(--gold)']].forEach(([v, f]) => {
+    const p = v / n * 100;
+    if (p) svg += '<circle cx="21" cy="21" r="15.915" fill="none" stroke="' + f + '" stroke-width="6" stroke-dasharray="' + p + ' ' + (100 - p) + '" stroke-dashoffset="' + (-start) + '"/>';
+    start += p;
+  });
+  ring.innerHTML = svg + '</svg>';
+  const mitte = el('div', 'mitte');
+  mitte.append(el('b', null, Math.round((r + g) / n * 100) + ' %'), el('span', null, 'vergeben'));
+  ring.append(mitte);
+  const leg = el('div', 'legende');
+  [['Offen', o, 'rgba(255,255,255,.3)'], ['Reserviert', r, 'var(--gold)'], ['Gekauft', g, 'var(--red2)']].filter(([t]) => admin || t !== 'Gekauft').forEach(([t, v, f]) => {
+    const s = el('span', null, t + ' (' + v + ' Stk.)');
+    s.style.setProperty('--f', f);
+    leg.append(s);
+  });
+  box.append(ring, leg);
+  return box;
+}
+
+function abschnitt(titel, anz, hinweis, liste, art, leerText) {
+  const s = el('section');
+  const h = el('h2', null, titel);
+  h.append(el('span', 'anz', anz + (anz === 1 ? ' Artikel' : ' Artikel')));
+  s.append(h);
+  if (hinweis) s.append(el('p', 'hinweis', hinweis));
+  const l = el('div', 'liste');
+  const k = el('div', 'kopf');
+  [['Artikel', 'paket'], ['Preis', 'euro'], ['Wichtigkeit', 'stern'], ['Zusatz Infos', 'info'], ['Status', 'check']].forEach(([t, i]) => {
+    const s = el('span');
+    s.append(ico(i), t);
+    k.append(s);
+  });
+  l.append(k);
+  if (!liste.length) l.append(el('div', 'leer', leerText));
+  liste.forEach(e => l.append(zeile(e, art)));
+  s.append(l);
+  return s;
+}
+
+function badge(e, art) {
+  if (art === 'gutscheine') return el('span', 'badge gut', 'Gutschein');
+  if (e.status === 'Gekauft') { const b = el('span', 'badge gek'); b.append(ico('check'), 'Gekauft'); return b; }
+  if (e.status === 'Reserviert') { const b = el('span', 'badge res'); b.append(ico('check'), 'Reserviert'); return b; }
+  return el('span', 'badge offen', 'Noch offen');
+}
+
+function zeile(e, art) {
+  const b = el('button', 'item');
+  b.type = 'button';
+  b.classList.add(art === 'reserviert' ? 'vergeben' : 'offen');
+  if (e.status === 'Gekauft') b.classList.add('gekauft');
+  const st = el('span', 'status'); st.append(badge(e, art));
+  b.append(el('span', 'name', e.artikel), el('span', 'preis', preisText(e.preis)), pill(e.wichtigkeit), el('span', 'info', e.info || ''), st);
+  b.onclick = () => details(e, art);
+  return b;
+}
+
+/* ---------- Dialoge ---------- */
+const dlg = $('#dlg');
+dlg.addEventListener('click', ev => { if (ev.target === dlg || ev.target.hasAttribute('data-zu')) dlg.close(); });
+function oeffne(inhalt) { $('#dlgInhalt').replaceChildren(...inhalt); if (!dlg.open) dlg.showModal(); }
+
+function knopf(text, cls, fn) { const b = el('button', 'knopf ' + (cls || ''), text); b.type = 'button'; b.onclick = fn; return b; }
+
+function aktion(name, args, okText, b) {
+  if (beschaeftigt) return;
+  beschaeftigt = true;
+  const alt = b && b.textContent;
+  dlg.querySelectorAll('button.knopf').forEach(x => { x.disabled = true; });
+  if (b) b.textContent = 'Einen Moment …';
+  rufe(name, ...args).then(d => {
+    daten = d; render(); dlg.close(); toast(okText);
+  }).catch(msg => {
+    toast(msg, true);
+    dlg.querySelectorAll('button.knopf').forEach(x => { x.disabled = false; });
+    if (b) b.textContent = alt;
+    if (/geändert/.test(msg)) { dlg.close(); laden(); }
+  }).finally(() => { beschaeftigt = false; });
+}
+
+function details(e, art) {
+  const teile = [el('h3', null, e.artikel)];
+  const meta = el('div', 'meta');
+  meta.append(pill(e.wichtigkeit), el('span', 'preis', preisText(e.preis)), badge(e, art));
+  teile.push(meta);
+  if (e.info) teile.push(el('p', null, e.info));
+  const link = sichererLink(e.link);
+  if (link) {
+    const shop = /amzn|amazon/i.test(link) ? 'Bei Amazon' : /ikea/i.test(link) ? 'Bei IKEA' : 'Im Shop';
+    const a = el('a', 'shop', '↗  ' + shop + ' ansehen');
+    a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    teile.push(a);
+  }
+
+  const akt = el('div', 'aktionen');
+  if (art === 'offen') {
+    akt.append(knopf('Ich schenke das – reservieren', '', ev => aktion('reserviere', [ref(e), passwort], 'Reserviert 🎁 Danke!', ev.target)));
+    akt.append(el('p', 'hinweis', 'Ohne Namen. Du kannst es später wieder zurückstellen.'));
+  } else if (art === 'gutscheine') {
+    akt.append(el('p', null, 'Gutscheine können mehrere Leute schenken, darum gibt es hier kein Reservieren.'));
+  } else if (e.status === 'Reserviert') {
+    akt.append(knopf('Zurückstellen', 'leise', ev => aktion('stelleZurueck', [ref(e), passwort], 'Wieder offen', ev.target)));
+    akt.append(el('p', 'hinweis', 'Nur zurückstellen, wenn du es reserviert hast und doch nicht schenkst.'));
+  } else {
+    akt.append(el('p', null, 'Schon gekauft. 🎄'));
+  }
+  teile.push(akt);
+
+  if (passwort) {
+    const ad = el('div', 'admin');
+    ad.append(el('div', 'titel', 'Verwalten'));
+    const r = el('div', 'reihe');
+    if (art !== 'gutscheine' && e.status !== 'Gekauft') r.append(knopf('Gekauft', '', ev => aktion('setzeGekauft', [ref(e), passwort], 'Als gekauft markiert', ev.target)));
+    if (e.status === 'Gekauft') r.append(knopf('Wieder offen', 'leise', ev => aktion('stelleZurueck', [ref(e), passwort], 'Wieder offen', ev.target)));
+    r.append(knopf('Bearbeiten', 'leise', () => formular(e, art)));
+    const del = knopf('Löschen', 'rot', ev => {
+      if (!del.dataset.sicher) { del.dataset.sicher = '1'; del.textContent = 'Wirklich löschen?'; return; }
+      aktion('loesche', [ref(e), passwort], 'Gelöscht', ev.target);
+    });
+    r.append(del);
+    ad.append(r);
+    teile.push(ad);
+  }
+  oeffne(teile);
+}
+
+function feld(name, text, wert, attr) {
+  const l = el('label', null, text);
+  const i = el(attr && attr.mehrzeilig ? 'textarea' : 'input');
+  i.name = name;
+  i.value = wert == null ? '' : wert;
+  Object.entries(attr || {}).forEach(([k, v]) => { if (k !== 'mehrzeilig') i.setAttribute(k, v); });
+  l.append(i);
+  return l;
+}
+
+function formular(e, art) {
+  const gut = art === 'gutscheine';
+  const f = el('form');
+  f.className = 'dlg';
+  f.style.padding = '0';
+  f.noValidate = false;
+  const preisWert = e ? (typeof e.preis === 'number' ? String(e.preis).replace('.', ',') : e.preis) : '';
+  const zwei = el('div', 'zwei');
+  zwei.append(
+    feld('preis', gut ? 'Preis (Text) *' : 'Preis in € *', preisWert, gut ? { required: '', maxlength: '20' } : { required: '', inputmode: 'decimal', pattern: '\\d{1,6}([.,]\\d{1,2})?', placeholder: '19,99' }),
+    feld('wichtigkeit', 'Wichtigkeit 1–10 *', e ? zahlText(e.wichtigkeit) : '', { required: '', inputmode: 'decimal', pattern: '(10|[1-9])([.,]5|[.,]0)?', placeholder: '8,5' })
+  );
+  f.append(
+    el('h3', null, e ? 'Artikel bearbeiten' : 'Neuer Artikel'),
+    feld('artikel', 'Artikel *', e && e.artikel, { required: '', maxlength: '100' }),
+    zwei,
+    feld('info', 'Zusatz Infos', e && e.info, { mehrzeilig: true, maxlength: '300', rows: '2' }),
+    feld('link', 'Link', e && e.link, { type: 'url', maxlength: '500', placeholder: 'https://…' })
+  );
+  const senden = el('button', 'knopf', e ? 'Speichern' : 'Zur Wunschliste hinzufügen');
+  senden.type = 'submit';
+  f.append(senden);
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const w = Object.fromEntries(new FormData(f).entries());
+    if (e) aktion('bearbeite', [ref(e), w, passwort], 'Gespeichert', senden);
+    else aktion('neuerArtikel', [w, passwort], 'Hinzugefügt und einsortiert', senden);
+  };
+  oeffne([f]);
+  f.querySelector('input').focus();
+}
+
+function anmelden() {
+  const f = el('form');
+  f.className = 'dlg';
+  f.style.padding = '0';
+  const i = feld('pw', 'Passwort', '', { type: 'password', required: '', autocomplete: 'current-password' });
+  const b = el('button', 'knopf', 'Anmelden'); b.type = 'submit';
+  f.append(el('h3', null, 'Verwalten'), el('p', null, 'Nur für Elias: Artikel anlegen, bearbeiten, löschen und als gekauft markieren.'), i, b);
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const pw = f.pw.value;
+    b.disabled = true;
+    rufe('pruefePasswort', pw).then(() => {
+      passwort = pw; dlg.close(); laden(); toast('Angemeldet');
+    }).catch(msg => { toast(msg, true); b.disabled = false; f.pw.select(); });
+  };
+  oeffne([f]);
+  f.pw.focus();
+}
+$('#verwalten').onclick = () => (passwort ? toast('Du bist schon angemeldet') : anmelden());
+
+/* ---------- Lichterkette ---------- */
+// Kabel hängt in Bögen mit unterschiedlicher Tiefe, Birnen stehen quer zum Kabel
+function lichter() {
+  const box = $('#lichter');
+  const w = box.clientWidth;
+  const boegen = Math.max(3, Math.round(w / 230));
+  const tiefen = [40, 24, 52, 30, 46, 22];
+  const breite = w / boegen;
+  let pfad = '';
+  const birnen = [];
+  for (let k = 0; k < boegen; k++) {
+    const x0 = k * breite, x1 = x0 + breite, y0 = 6;
+    const cy = y0 + 2 * tiefen[k % tiefen.length];
+    pfad += 'M' + x0 + ',' + y0 + ' Q' + (x0 + breite / 2) + ',' + cy + ' ' + x1 + ',' + y0 + ' ';
+    const m = Math.max(3, Math.round(breite / 42));
+    for (let j = 0; j < m; j++) {
+      const t = (j + .5) / m;
+      const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + breite / 2) + t * t * x1;
+      const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0;
+      const winkel = Math.atan2(2 * (1 - t) * (cy - y0) + 2 * t * (y0 - cy), breite) * 180 / Math.PI;
+      birnen.push([x, y, winkel]);
+    }
+  }
+  box.innerHTML = '<svg aria-hidden="true"><path d="' + pfad + '" fill="none" stroke="#3a4d40" stroke-width="2" stroke-linecap="round"/></svg>';
+  birnen.forEach(([x, y, a], i) => {
+    const b = el('span', 'birne');
+    b.style.left = x + 'px';
+    b.style.top = (y - 1) + 'px';
+    b.style.transform = 'rotate(' + a.toFixed(1) + 'deg)';
+    const g = el('i');
+    g.style.setProperty('--c', FARBEN[i % FARBEN.length]);
+    g.style.setProperty('--t', (1.1 + Math.random() * 1.4).toFixed(2) + 's');
+    g.style.setProperty('--d', (-Math.random() * 2).toFixed(2) + 's');
+    b.append(g);
+    box.append(b);
+  });
+}
+
+/* ---------- Schnee ---------- */
+const schnee = (() => {
+  const c = $('#schnee'), x = c.getContext('2d');
+  let flocken = [], raf = 0, an = false;
+  function groesse() {
+    const r = window.devicePixelRatio || 1;
+    c.width = innerWidth * r; c.height = innerHeight * r;
+    x.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.round(Math.min(90, innerWidth / 12));
+    flocken = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.4, v: .3 + Math.random() * .8, w: Math.random() * 6 }));
+  }
+  function schritt() {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    x.fillStyle = 'rgba(255,255,255,.75)';
+    for (const f of flocken) {
+      f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .4;
+      if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, Math.PI * 2); x.fill();
+    }
+    raf = requestAnimationFrame(schritt);
+  }
+  function setze(wert) {
+    an = wert;
+    $('#schneeKnopf').setAttribute('aria-pressed', an);
+    cancelAnimationFrame(raf);
+    if (an) { groesse(); schritt(); } else x.clearRect(0, 0, c.width, c.height);
+    try { localStorage.setItem('schnee', an ? '1' : '0'); } catch (e) {}
+  }
+  addEventListener('resize', () => { if (an) groesse(); });
+  return { setze, an: () => an };
+})();
+$('#schneeKnopf').onclick = () => schnee.setze(!schnee.an());
+
+/* ---------- Start ---------- */
+let gespeichert = null;
+try { gespeichert = localStorage.getItem('schnee'); } catch (e) {}
+const wenigBewegung = matchMedia('(prefers-reduced-motion: reduce)').matches;
+schnee.setze(gespeichert ? gespeichert === '1' : !wenigBewegung);
+lichter();
+huegel();
+let breite = innerWidth;
+addEventListener('resize', () => { if (Math.abs(innerWidth - breite) > 60) { breite = innerWidth; lichter(); } });
+$('#demo').hidden = LIVE;
+laden();
+// Live-Aktualisierung jede Minute, solange kein Dialog offen ist
+setInterval(() => { if (!document.hidden && !dlg.open && !beschaeftigt) laden(true); }, 60000);
+</script>
+</body>
+</html>
